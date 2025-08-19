@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Informe: Ejercicio y Salud</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <meta name="description" content="Informe interactivo sobre la relación entre horas de ejercicio semanal y puntaje de salud, con gráficos animados y mini‑juego." />
+</head>
+<body>
+  <header class="header">
+    <div class="header__content">
+      <h1>Ejercicio semanal y salud</h1>
+      <p class="subtitle">Análisis interactivo con datos reales y mini‑juego</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpis" aria-labelledby="kpis-title">
+      <h2 id="kpis-title">Resumen de métricas</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Registros</div>
+          <div class="kpi-value" id="kpi-registros">9,998</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Horas de ejercicio — promedio (h)</div>
+          <div class="kpi-value" id="kpi-ex-mean">5.03</div>
+          <div class="kpi-meta-grid">
+            <div><span class="meta-label">Mín</span><span id="kpi-ex-min">0.0</span></div>
+            <div><span class="meta-label">Máx</span><span id="kpi-ex-max">15.0</span></div>
+            <div><span class="meta-label">Desv</span><span id="kpi-ex-std">2.85</span></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Puntaje de salud — promedio</div>
+          <div class="kpi-value" id="kpi-sa-mean">68.98</div>
+          <div class="kpi-meta-grid">
+            <div><span class="meta-label">Mín</span><span id="kpi-sa-min">14</span></div>
+            <div><span class="meta-label">Máx</span><span id="kpi-sa-max">100</span></div>
+            <div><span class="meta-label">Desv</span><span id="kpi-sa-std">16.48</span></div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Correlación (Pearson)</div>
+          <div class="kpi-value corr-strong" id="kpi-corr">0.804</div>
+          <div class="kpi-sub">relación positiva fuerte</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="charts" aria-labelledby="charts-title">
+      <h2 id="charts-title">Gráficos</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Probabilidad de "salud alta" por nivel de ejercicio (umbral ≥ 75)</h3>
+          <canvas id="chart-prob"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Relación horas vs salud (interactivo)</h3>
+          <canvas id="chart-scatter"></canvas>
+        </div>
+      </div>
+
+      <div class="gallery">
+        <div class="gallery__viewport">
+          <img src="pie_salud_categoria_umbral75.png" alt="Torta: salud por categoría (umbral 75)" class="gallery__img is-active" />
+        </div>
+        <div class="gallery__controls">
+          <button class="btn" id="prev-btn" aria-label="Anterior">⟨</button>
+          <div class="dots" id="dots"></div>
+          <button class="btn" id="next-btn" aria-label="Siguiente">⟩</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="excel" aria-labelledby="excel-title">
+      <h2 id="excel-title">Datos desde Excel</h2>
+      <p>El informe puede leer directamente el archivo <code>ejercicioysalud2_limpio.xlsx</code> para recalcular las métricas y previsualizar filas.</p>
+      <div class="excel__actions">
+        <button id="btn-cargar-excel" class="btn">Cargar automáticamente</button>
+        <label class="file-input">
+          <input type="file" id="file-input" accept=".xlsx,.xls" />
+          <span>o seleccionar archivo...</span>
+        </label>
+      </div>
+      <div class="excel__status" id="excel-status" role="status" aria-live="polite"></div>
+      <div class="table-wrapper">
+        <table id="preview-table" class="table"></table>
+      </div>
+    </section>
+
+    <section class="game" aria-labelledby="game-title">
+      <h2 id="game-title">Mini‑juego: ¿Cuánta salud lograrías?</h2>
+      <p>Ajusta tus horas de ejercicio semanal y observa cómo cambian la probabilidad de tener salud alta y el puntaje estimado.</p>
+      <div class="game__controls">
+        <label for="hours-range">Horas/semana: <strong><span id="hours-value">5.0</span> h</strong></label>
+        <input id="hours-range" type="range" min="0" max="15" step="0.5" value="5" />
+      </div>
+      <div class="track" aria-label="Pista de 0 a 15 horas">
+        <div class="track__scale">
+          <span>0</span><span>3</span><span>6</span><span>9</span><span>12</span><span>15</span>
+        </div>
+        <div class="track__lane">
+          <div class="track__segment" style="left:0;width:20%"><span class="seg-label">0–2.99 h · 2.06%</span></div>
+          <div class="track__segment" style="left:20%;width:20%"><span class="seg-label">3–5.99 h · 23.34%</span></div>
+          <div class="track__segment" style="left:40%;width:20%"><span class="seg-label">6–8.99 h · 69.67%</span></div>
+          <div class="track__segment" style="left:60%;width:40%"><span class="seg-label">9 h+ · 96.74%</span></div>
+          <img src="corriendo-removebg-preview.png" alt="Persona corriendo" class="runner" id="runner" />
+        </div>
+        <div class="track__legend">
+          <div class="legend-item"><span class="swatch" style="background:#ffe1e1"></span><span>0–2.99 h → 2.06%</span></div>
+          <div class="legend-item"><span class="swatch" style="background:#fff3b0"></span><span>3–5.99 h → 23.34%</span></div>
+          <div class="legend-item"><span class="swatch" style="background:#c9f7d5"></span><span>6–8.99 h → 69.67%</span></div>
+          <div class="legend-item"><span class="swatch" style="background:#9ee6b5"></span><span>9 h+ → 96.74%</span></div>
+        </div>
+      </div>
+      <div class="game__grid">
+        <div class="gauge-card">
+          <div class="gauge-label">Prob. salud alta</div>
+          <div class="gauge">
+            <div class="gauge-fill" id="gauge-prob"></div>
+          </div>
+          <div class="gauge-value" id="gauge-prob-label">0%</div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-label">Puntaje esperado</div>
+          <div class="gauge gauge--score">
+            <div class="gauge-fill" id="gauge-score"></div>
+          </div>
+          <div class="gauge-value" id="gauge-score-label">0</div>
+        </div>
+      </div>
+      <p class="note">Notas: Probabilidades basadas en bins (0–2.99 h: 2.06%, 3–5.99 h: 23.34%, 6–8.99 h: 69.67%, 9 h+: 96.74%). Puntaje esperado estimado con una regresión lineal aproximada a partir de la correlación r = 0.804, σ<sub>x</sub> = 2.85, σ<sub>y</sub> = 16.48.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <small>Fuente: <code>ejercicioysalud2_limpio.xlsx</code>. Imágenes incluidas en el proyecto.</small>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
+
+
